@@ -36,7 +36,7 @@
   transform: rotate(-45deg);
   background: #e5484d;
   border: 2px solid #fff;
-  box-shadow: 0 2px 5px rgb(0 0 0 / 0.3);
+  box-shadow: 0 2px 5px rgb(var(--shadow) / 0.3);
 }
 
 .map.is-editing .map__pin {
@@ -53,7 +53,7 @@
   padding: 4px;
   border-radius: 10px;
   background: rgb(255 255 255 / 0.94);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+  box-shadow: 0 4px 14px rgb(var(--shadow) / 0.18);
 }
 
 .map__bar button {
@@ -69,7 +69,7 @@
 }
 
 .map__bar button:hover:not(:disabled) {
-  background: rgb(0 0 0 / 0.07);
+  background: rgb(var(--ink) / 0.07);
 }
 
 .map__bar button:disabled {
@@ -86,7 +86,7 @@
   padding: 0 4px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: #6b6b70;
+  color: var(--text-2);
 }
 
 .map__credit {

@@ -10,8 +10,8 @@
   gap: 6px;
   padding: 6px 8px;
   border-radius: 13px;
-  background: #fff;
-  box-shadow: 0 6px 22px rgb(0 0 0 / 0.14);
+  background: var(--surface);
+  box-shadow: 0 6px 22px rgb(var(--shadow) / 0.14);
   animation: timer-in 0.2s ease;
 }
 
@@ -21,7 +21,7 @@
 
 .timer__title {
   padding: 0 6px;
-  color: #8a8a8e;
+  color: var(--text-3);
   font-size: 13px;
 }
 
@@ -31,7 +31,7 @@
   padding: 0 10px;
   border: none;
   border-radius: 9px;
-  background: rgb(28 28 30 / 0.06);
+  background: rgb(var(--ink) / 0.06);
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -40,12 +40,12 @@
 
 .timer__preset:hover,
 .timer__close:hover {
-  background: rgb(28 28 30 / 0.12);
+  background: rgb(var(--ink) / 0.12);
 }
 
 .timer__close {
   padding: 0 9px;
-  color: #8a8a8e;
+  color: var(--text-3);
 }
 
 .timer__count {
@@ -57,7 +57,7 @@
 
 /* Fin du temps : le bandeau bat une fois pour se faire remarquer. */
 .timer.is-done {
-  background: #ffe9e6;
+  background: var(--danger-soft);
   animation: timer-ring 0.6s ease 3;
 }
 

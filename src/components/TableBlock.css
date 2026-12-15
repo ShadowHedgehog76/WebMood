@@ -3,9 +3,9 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  border: 1px solid rgb(28 28 30 / 0.14);
+  border: 1px solid rgb(var(--ink) / 0.14);
   border-radius: inherit;
-  background: #fff;
+  background: var(--surface);
   overflow: hidden;
 }
 
@@ -16,7 +16,7 @@
 }
 
 .table__row + .table__row {
-  border-top: 1px solid rgb(28 28 30 / 0.09);
+  border-top: 1px solid rgb(var(--ink) / 0.09);
 }
 
 /* Hors édition, les cellules laissent passer le pointeur : c'est le bloc qu'on attrape. */
@@ -34,7 +34,7 @@
   background: transparent;
   font: inherit;
   font-size: 15px;
-  color: #1c1c1e;
+  color: var(--text);
 }
 
 .table__cell + /* Hors édition, les cellules laissent passer le pointeur : c'est le bloc qu'on attrape. */
@@ -44,7 +44,7 @@
 }
 
 .table__cell {
-  border-left: 1px solid rgb(28 28 30 / 0.09);
+  border-left: 1px solid rgb(var(--ink) / 0.09);
 }
 
 .table__cell:focus {
@@ -52,7 +52,7 @@
 }
 
 .table__cell--head {
-  background: color-mix(in srgb, var(--tint) 12%, #fff);
+  background: color-mix(in srgb, var(--tint) 12%, var(--surface));
   font-weight: 600;
   color: var(--tint);
 }

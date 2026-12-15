@@ -15,6 +15,7 @@ import {
   IconUpload,
 } from './Icons.jsx'
 import Thumb from './Thumb.jsx'
+import { PixelArt } from './Pixels.jsx'
 import './BoardRail.css'
 
 /**
@@ -27,6 +28,7 @@ export default function BoardRail({
   onSwitch,
   onCreate,
   onRename,
+  onFavorite,
   onDuplicate,
   onDelete,
   onExportPng,
@@ -75,20 +77,39 @@ export default function BoardRail({
         
 
         <div className="rail__boards">
-          {boards.map((board) => (
-            <button
-              key={board.id}
-              className={`rail__board ${board.id === currentId ? 'is-current' : ''}`}
-              onClick={() => onSwitch(board.id)}
-              title={board.name}
-            >
-              <span className="rail__slot">
-                <Thumb preview={board.preview} />
-              </span>
-              <span className="rail__name">{board.name}</span>
-              {board.id === currentId && <IconCheck size={13} />}
-            </button>
-          ))}
+          {/* Les favoris d'abord (modèle « Star »), les autres dans leur ordre. */}
+          {[...boards.filter((board) => board.favorite), ...boards.filter((board) => !board.favorite)].map(
+            (board) => (
+              <div key={board.id} className={`rail__entry ${board.favorite ? 'is-favorite' : ''}`}>
+                <button
+                  className={`rail__board ${board.id === currentId ? 'is-current' : ''}`}
+                  onClick={() => onSwitch(board.id)}
+                  title={board.name}
+                >
+                  <span className="rail__slot">
+                    <Thumb preview={board.preview} />
+                    {board.favorite && <PixelArt name="starSmall" color="#f5b301" reveal={false} className="rail__badge" />}
+                  </span>
+                  <span className="rail__name">{board.name}</span>
+                  {board.id === currentId && <IconCheck size={13} />}
+                </button>
+                <button
+                  className="rail__star"
+                  onClick={() => onFavorite(board.id)}
+                  aria-pressed={Boolean(board.favorite)}
+                  aria-label={board.favorite ? `Retirer ${board.name} des favoris` : `Mettre ${board.name} en favori`}
+                  title={board.favorite ? 'Retirer des favoris' : 'Mettre en favori'}
+                >
+                  <PixelArt
+                    key={board.favorite ? 'on' : 'off'}
+                    name="star"
+                    color={board.favorite ? '#f5b301' : undefined}
+                    reveal={Boolean(board.favorite)}
+                  />
+                </button>
+              </div>
+            ),
+          )}
         </div>
 
         <button className="rail__action" onClick={onCreate}>
@@ -130,18 +151,18 @@ export default function BoardRail({
 
         <span className="rail__sep" />
 
-        <button className="rail__action" onClick={onAccount} disabled={!cloudReady}>
+        <button className="rail__action" onClick={onAccount}>
           <span className="rail__slot">
             <IconUser size={18} />
           </span>
-          <span>{account ? account.email : 'Se connecter'}</span>
+          <span>{account ? account.email : cloudReady ? 'Se connecter' : 'Compte et apparence'}</span>
         </button>
 
-        <button className="rail__action" onClick={onPublicLink} disabled={!account || !cloudReady}>
+        <button className="rail__action" onClick={onPublicLink} disabled={!cloudReady}>
           <span className="rail__slot">
             <IconLink size={18} />
           </span>
-          <span>Copier le lien public</span>
+          <span>Publier un lien</span>
         </button>
 
         <span className="rail__sep" />

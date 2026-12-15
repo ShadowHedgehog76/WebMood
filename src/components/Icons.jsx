@@ -298,6 +298,28 @@ const CHART_GLYPHS = {
       <path d="M12 4.4V12h7.6" />
     </>
   ),
+  // Colonnes faites de cases : le modèle « Bars ».
+  pixels: (
+    <g fill="currentColor" stroke="none">
+      <rect x="4" y="15.5" width="3.5" height="3.5" rx="0.6" />
+      <rect x="4" y="11" width="3.5" height="3.5" rx="0.6" />
+      <rect x="10.25" y="15.5" width="3.5" height="3.5" rx="0.6" />
+      <rect x="10.25" y="11" width="3.5" height="3.5" rx="0.6" />
+      <rect x="10.25" y="6.5" width="3.5" height="3.5" rx="0.6" />
+      <rect x="16.5" y="15.5" width="3.5" height="3.5" rx="0.6" opacity="0.45" />
+    </g>
+  ),
+  // Une aire en matrice de points : le modèle « Chart ».
+  dots: (
+    <g fill="currentColor" stroke="none">
+      {[
+        [5, 18], [5, 14.5], [9, 18], [9, 14.5], [9, 11], [13, 18], [13, 14.5],
+        [17, 18], [17, 14.5], [17, 11], [17, 7.5],
+      ].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="1.35" />
+      ))}
+    </g>
+  ),
 }
 
 export const IconChart = ({ kind = 'column', ...props }) => (
@@ -510,6 +532,14 @@ export const IconTimer = (props) => (
     <circle cx="12" cy="13.5" r="7.5" />
     <path d="M12 9.8v3.7l2.4 1.6" />
     <path d="M9.5 2.8h5" />
+  </Icon>
+)
+
+export const IconMic = (props) => (
+  <Icon {...props}>
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5.5 11a6.5 6.5 0 0 0 13 0" />
+    <path d="M12 17.5V21" />
   </Icon>
 )
 

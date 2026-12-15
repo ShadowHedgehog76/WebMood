@@ -65,7 +65,7 @@ export async function readJson(file) {
   }
 }
 
-function slug(name) {
+export function slug(name) {
   return (
     name
       .toLowerCase()
@@ -172,6 +172,10 @@ async function layerToImage(layer, keep, bounds) {
     }
   })
 
+  // La sélection est un état de l'écran, pas du tableau : ni contour, ni poignées.
+  for (const node of clone.querySelectorAll('.item__delete, .item__handle')) node.remove()
+  for (const node of clone.querySelectorAll('.is-selected')) node.classList.remove('is-selected')
+
   // Un cadre intégré ne sort jamais en image : on met sa place et son nom.
   for (const frame of [...clone.querySelectorAll('iframe')]) {
     const label = document.createElementNS(XHTML, 'div')
@@ -204,7 +208,8 @@ async function layerToImage(layer, keep, bounds) {
       `font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;color:#1c1c1e`,
   )
   const style = document.createElementNS(XHTML, 'style')
-  style.textContent = collectCss()
+  // Une image est un instant figé : sans ça, ce qui apparaît en fondu sortirait invisible.
+  style.textContent = `${collectCss()}\n*,*::before,*::after{animation:none!important;transition:none!important}`
   holder.append(style, clone)
 
   const markup = new XMLSerializer().serializeToString(holder)
@@ -332,6 +337,14 @@ export async function renderBoard({ layer, doc, only = null, scale = 2, backgrou
   drawStrokes(ctx, strokes)
 
   return canvas
+}
+
+/** Le tableau en PNG, sans le télécharger : l'aperçu d'export le montre d'abord. */
+export async function renderPng(options) {
+  const canvas = await renderBoard(options)
+  if (!canvas) return null
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
+  return blob ? { blob, width: canvas.width, height: canvas.height } : null
 }
 
 export async function exportPng(options, name = 'moodboard') {

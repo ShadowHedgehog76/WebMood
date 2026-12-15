@@ -7,7 +7,7 @@
   margin-top: calc(-5px * var(--inv, 1));
   border-radius: 50%;
   border: calc(1.5px * var(--inv, 1)) solid #3b82f6;
-  background: #fff;
+  background: var(--surface);
   opacity: 0.45;
   cursor: copy;
   pointer-events: auto;

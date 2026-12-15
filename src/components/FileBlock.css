@@ -7,9 +7,9 @@
   height: 100%;
   padding: calc(12px * var(--inv)) calc(14px * var(--inv));
   border-radius: calc(10px * var(--inv));
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: #fff;
-  box-shadow: 0 calc(4px * var(--inv)) calc(16px * var(--inv)) rgba(15, 15, 20, 0.14);
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: var(--surface);
+  box-shadow: 0 calc(4px * var(--inv)) calc(16px * var(--inv)) rgb(var(--shadow) / 0.14);
   text-decoration: none;
   color: inherit;
   box-sizing: border-box;
@@ -22,8 +22,8 @@
   width: calc(38px * var(--inv));
   height: calc(38px * var(--inv));
   border-radius: calc(8px * var(--inv));
-  background: #eef1f6;
-  color: #52514e;
+  background: var(--surface-2);
+  color: var(--text-2);
   font-size: calc(10px * var(--inv));
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -47,17 +47,17 @@
 
 .file__text small {
   font-size: calc(11px * var(--inv));
-  color: #8a8a93;
+  color: var(--text-3);
 }
 
 .file__get {
   flex: 0 0 auto;
-  color: #8a8a93;
+  color: var(--text-3);
   display: grid;
   place-items: center;
   transition: color var(--fast, 120ms) var(--ease, ease);
 }
 
 .file:hover .file__get {
-  color: #1c1c1e;
+  color: var(--text);
 }

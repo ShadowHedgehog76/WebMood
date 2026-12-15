@@ -9,10 +9,10 @@
   z-index: 12;
   overflow: hidden;
   border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgb(var(--ink) / 0.07);
+  background: rgb(var(--surface-rgb) / 0.9);
   backdrop-filter: blur(16px);
-  box-shadow: 0 8px 24px rgba(15, 15, 20, 0.14);
+  box-shadow: 0 8px 24px rgb(var(--shadow) / 0.14);
   cursor: pointer;
   user-select: none;
 }
@@ -21,7 +21,7 @@
   position: absolute;
   transition: left var(--base) var(--ease), top var(--base) var(--ease);
   border-radius: 2px;
-  background: #c4c4cd;
+  background: var(--thumb-rect);
 }
 
 .minimap__item--group {

@@ -2,6 +2,7 @@ import { CLOSED } from '../lib/shapes.js'
 import { DOUBLE_SPREAD, dashArray, isDouble } from '../lib/dashes.js'
 import { isClosed, nodesOf, pathData } from '../lib/paths.js'
 
+import { inkCss } from '../lib/theme.js'
 import './ShapeBlock.css'
 
 const HEAD = 14
@@ -30,7 +31,7 @@ export default function ShapeBlock({ item }) {
   const d = pathData(nodes, isClosed(item), project)
 
   const common = {
-    stroke: item.color,
+    stroke: inkCss(item.color),
     strokeWidth: stroke,
     fill: 'none',
     strokeLinejoin: 'round',
@@ -48,7 +49,7 @@ export default function ShapeBlock({ item }) {
           Une tache de seau est franche ; le fond d'une forme reste transparent. */}
       {filled &&
         outline({
-          fill: item.fill ?? item.color,
+          fill: inkCss(item.fill ?? item.color),
           fillOpacity: item.solid ? 1 : 0.18,
           stroke: 'none',
         })}
@@ -80,7 +81,7 @@ export default function ShapeBlock({ item }) {
         <path
           d={arrowHead(a.x, a.y, b.x, b.y, Math.max(HEAD, stroke * 3.5))}
           {...common}
-          fill={item.color}
+          fill={inkCss(item.color)}
         />
       )}
     </svg>

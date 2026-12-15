@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import BoardItem from './BoardItem.jsx'
 import ShapeBlock from './ShapeBlock.jsx'
 import Toolbar from './Toolbar.jsx'
@@ -100,12 +101,22 @@ import {
   saveBoard,
   saveIndex,
 } from '../lib/storage.js'
-import { exportJson, exportPng, readJson } from '../lib/export.js'
+import { download, exportJson, readJson, renderPng, slug } from '../lib/export.js'
 import { SKETCH_MODES, SKETCH_TEMPLATES, parseMode, withMode } from '../lib/sketch.js'
 import { makePreview } from '../lib/preview.js'
+import { applyTheme, initialTheme, inkPaint, themeColor } from '../lib/theme.js'
+import { PixelArt } from './Pixels.jsx'
+import { Lights } from './PixelUi.jsx'
+import ExportDialog from './ExportDialog.jsx'
+import BoardingPass from './BoardingPass.jsx'
+import Recorder from './Recorder.jsx'
 import './Whiteboard.css'
 
 const SIZES = [2, 5, 10, 20]
+
+/** Le voyant d'enregistrement : un état du modèle « Status » par état de la sauvegarde. */
+const STATUS_LIGHTS = { saving: 'Thinking', saved: 'Done', error: 'Searching' }
+const STATUS_WORDS = { Thinking: 'Enregistrement', Done: 'Enregistré', Searching: 'Non enregistré' }
 const TEXT_SIZES = [14, 18, 24, 34]
 const MIN_SCALE = 0.2
 const MAX_SCALE = 5
@@ -118,15 +129,15 @@ const REMOTE_TWEEN = 150
 
 
 /** Tuile d'un point de grille, régénérée seulement quand le pas ou le rayon change. */
-function gridTileFor(cache, step, radius) {
-  const key = `${step}:${radius}`
+function gridTileFor(cache, step, radius, color) {
+  const key = `${step}:${radius}:${color}`
   if (cache.current.key === key) return cache.current.canvas
 
   const tile = document.createElement('canvas')
   tile.width = step
   tile.height = step
   const ctx = tile.getContext('2d')
-  ctx.fillStyle = '#d7d7dd'
+  ctx.fillStyle = color
   ctx.beginPath()
   ctx.arc(step / 2, step / 2, radius, 0, Math.PI * 2)
   ctx.fill()
@@ -216,6 +227,7 @@ export default function Whiteboard() {
   const [settings, setSettings] = useState(loadSettings)
   const settingsRef = useRef(settings)
   settingsRef.current = settings
+  const [theme, setTheme] = useState(initialTheme)
   const [searching, setSearching] = useState(false)
   const [present, setPresent] = useState(null) // index de la scène montrée, ou rien
   const [timer, setTimer] = useState(null) // { endsAt } en marche, { left } en pause
@@ -260,6 +272,14 @@ export default function Whiteboard() {
   const [boards, setBoards] = useState([])
   const [boardId, setBoardId] = useState(null)
   const [share, setShare] = useState(false)
+  const [recording, setRecording] = useState(false)
+  const [shareTab, setShareTab] = useState('code')
+  const openShare = useCallback((tab = 'code') => {
+    setShareTab(tab)
+    setShare(true)
+  }, [])
+  // Une invitation à une session, arrivée par un lien `#s=code`.
+  const [invite, setInvite] = useState(null)
   const [session, setSession] = useState(null)
   const [peers, setPeers] = useState([])
   const [chat, setChat] = useState([])
@@ -618,24 +638,16 @@ export default function Whiteboard() {
     await forgetCloudIds()
   }, [forgetCloudIds])
 
-  const publicLink = useCallback(async () => {
+  /** Publie le tableau en cours et rend son lien public (`#b=…`). */
+  const publishBoard = useCallback(async () => {
     const user = accountRef.current
     const entry = boardsRef.current.find((board) => board.id === boardIdRef.current)
-    if (!user || !entry) {
-      announceNotice('Connectez-vous pour partager un lien.')
-      return
-    }
-    try {
-      await pushBoard(entry.id, docRef.current)
-      const id = boardsRef.current.find((board) => board.id === entry.id)?.cloudId
-      await cloud.publishBoard(id, true)
-      const link = `${window.location.origin}${window.location.pathname}#b=${id}`
-      await navigator.clipboard?.writeText(link)
-      announceNotice('Lien copié : ce tableau est visible par qui l’ouvre.')
-    } catch (error) {
-      announceNotice(`Partage impossible : ${error.message}`)
-    }
-  }, [announceNotice, pushBoard])
+    if (!user || !entry) throw new Error('Connectez-vous pour publier un lien.')
+    await pushBoard(entry.id, docRef.current)
+    const id = boardsRef.current.find((board) => board.id === entry.id)?.cloudId
+    await cloud.publishBoard(id, true)
+    return `${window.location.origin}${window.location.pathname}#b=${id}`
+  }, [pushBoard])
 
   useEffect(() => {
     let cancelled = false
@@ -753,21 +765,48 @@ export default function Whiteboard() {
 
   const boardName = boards.find((board) => board.id === boardId)?.name ?? 'Tableau'
 
-  const savePng = useCallback(
-    async (onlySelection) => {
-      setStatus('saving')
-      const ok = await exportPng(
-        {
-          layer: itemsRef.current,
-          doc: docRef.current,
-          only: onlySelection ? selectionRef.current.items : null,
-        },
-        boardName,
-      )
-      setStatus(ok ? 'saved' : 'error')
+  /** Export PNG : on rend d'abord, l'aperçu montre l'image, puis on choisit. */
+  const [exportJob, setExportJob] = useState(null)
+  const savePng = useCallback(async (onlySelection) => {
+    const job = { id: Date.now(), selection: onlySelection }
+    setExportJob(job)
+    let result = null
+    try {
+      result = await renderPng({
+        layer: itemsRef.current,
+        doc: docRef.current,
+        only: onlySelection ? selectionRef.current.items : null,
+      })
+    } catch {
+      result = null
+    }
+    // L'aperçu a pu être fermé entre-temps : on ne le rouvre pas.
+    setExportJob((current) =>
+      current?.id === job.id
+        ? result
+          ? { ...current, result }
+          : { ...current, error: 'Rien à exporter : le tableau est vide.' }
+        : current,
+    )
+  }, [])
+
+  const downloadPng = useCallback(
+    (blob) => {
+      download(blob, `${slug(boardName)}.png`)
+      setExportJob(null)
     },
     [boardName],
   )
+
+  const copyPng = useCallback(async (blob) => {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+      return true
+    } catch {
+      announceNotice('Le navigateur refuse de copier l’image : téléchargez-la plutôt.')
+      return false
+    }
+  }, [announceNotice])
 
   const saveJson = useCallback(() => {
     exportJson(docRef.current, boardName)
@@ -1113,13 +1152,13 @@ export default function Whiteboard() {
   }, [])
 
   const connect = useCallback(
-    async ({ host, code, silent }) => {
+    async ({ host, code, silent, p2p }) => {
       setLiveError(null)
       setLiveStatus('connecting')
       try {
         const handle = await openSession({
           // Supabase tient le canal ; le pair-à-pair reste sous l'interrupteur.
-          transport: settingsRef.current.p2p ? 'p2p' : 'supabase',
+          transport: (p2p ?? settingsRef.current.p2p) ? 'p2p' : 'supabase',
           host,
           // Une reprise d'hôte réutilise le code existant : sans ça, personne ne
           // retrouverait la session.
@@ -1237,6 +1276,27 @@ export default function Whiteboard() {
     localStorage.setItem('moodboard:name', peerName)
   }, [peerName])
 
+  // Une invitation `#s=code` : la carte d'embarquement propose de rejoindre.
+  useEffect(() => {
+    const match = window.location.hash.match(/#s=([a-z0-9]{4,12})(&p2p)?/i)
+    if (!match) return
+    window.history.replaceState(null, '', window.location.pathname)
+    setInvite({ code: match[1].toLowerCase(), p2p: Boolean(match[2]) })
+  }, [])
+
+  const acceptInvite = useCallback(async () => {
+    if (!invite) return
+    // La session remplace le contenu du tableau ouvert : on lui en donne un neuf, pour
+    // ne rien écraser de ce qu'on avait.
+    // Un seul tableau neuf, même si l'on doit réessayer.
+    if (!invite.board) {
+      await createBoardRef.current(`Session ${invite.code}`)
+      setInvite((current) => current && { ...current, board: true })
+    }
+    const ok = await connect({ host: false, code: invite.code, p2p: invite.p2p })
+    if (ok) setInvite(null)
+  }, [invite, connect])
+
   // Un lien partagé ouvre une copie du tableau visé.
   useEffect(() => {
     const shared = window.location.hash.match(/#b=([0-9a-f-]{36})/i)?.[1]
@@ -1324,6 +1384,9 @@ export default function Whiteboard() {
   // zoom. La dessiner point par point coûtait des dizaines de milliers d'arcs par image
   // une fois dézoomé, ce qui saccadait le déplacement.
   const gridTile = useRef({ key: '', canvas: null })
+  // Fond et points de la grille, relus dans les variables du thème à chaque bascule :
+  // pas à chaque image, la grille se repeint pendant tout déplacement de la vue.
+  const canvasColors = useRef({ canvas: '#ffffff', grid: '#d7d7dd' })
 
   const paintGrid = useCallback(() => {
     const canvas = gridRef.current
@@ -1333,7 +1396,7 @@ export default function Whiteboard() {
     const { x, y, scale } = viewRef.current
 
     ctx.setTransform(1, 0, 0, 1, 0, 0)
-    ctx.fillStyle = '#ffffff'
+    ctx.fillStyle = canvasColors.current.canvas
     ctx.fillRect(0, 0, canvas.width, canvas.height)
 
     // Pas adaptatif : on double (ou halve) le pas « monde » pour garder des points
@@ -1347,7 +1410,10 @@ export default function Whiteboard() {
     if (step < 6 || !settingsRef.current.grid) return
 
     const radius = Math.round(Math.min(1.6, Math.max(0.7, scale)) * dpr * 10) / 10
-    const pattern = ctx.createPattern(gridTileFor(gridTile, step, radius), 'repeat')
+    const pattern = ctx.createPattern(
+      gridTileFor(gridTile, step, radius, canvasColors.current.grid),
+      'repeat',
+    )
     const offsetX = (((x * dpr) % step) + step) % step
     const offsetY = (((y * dpr) % step) + step) % step
 
@@ -1366,16 +1432,18 @@ export default function Whiteboard() {
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     if (stroke.tool === 'marker') {
-      // Surligneur : translucide et multiplié, comme un feutre sur du papier.
+      // Surligneur : translucide et multiplié, comme un feutre sur du papier. Sur fond
+      // sombre, multiplier ne laisserait rien voir : il éclaire au lieu d'assombrir.
       ctx.globalAlpha = 0.35
-      ctx.globalCompositeOperation = 'multiply'
-      ctx.strokeStyle = stroke.color
+      ctx.globalCompositeOperation =
+        document.documentElement.dataset.theme === 'dark' ? 'screen' : 'multiply'
+      ctx.strokeStyle = inkPaint(stroke.color)
     } else if (stroke.tool === 'eraser') {
       ctx.globalCompositeOperation = 'destination-out'
       ctx.strokeStyle = 'rgba(0,0,0,1)'
     } else {
       ctx.globalCompositeOperation = 'source-over'
-      ctx.strokeStyle = stroke.color
+      ctx.strokeStyle = inkPaint(stroke.color)
     }
     ctx.fillStyle = ctx.strokeStyle
 
@@ -1476,6 +1544,26 @@ export default function Whiteboard() {
     paintStrokes()
     // `settings.grid` : la grille doit se rallumer sans attendre un déplacement de la vue.
   }, [view, settings.grid, paintGrid, paintStrokes])
+
+  /* ---------- thème ---------- */
+
+  // Avant la peinture : le canvas doit changer de fond en même temps que l'interface.
+  useLayoutEffect(() => {
+    applyTheme(theme)
+    canvasColors.current = {
+      canvas: themeColor('--canvas', '#ffffff'),
+      grid: themeColor('--grid', '#d7d7dd'),
+    }
+    painters.current.paintGrid()
+    painters.current.paintStrokes()
+  }, [theme])
+
+  // Le « Day Night » d'origine a déjà photographié la page : le nouveau thème doit être
+  // posé, et le tableau repeint, avant sa seconde photo (une image plus tard).
+  const chooseTheme = useCallback((next) => {
+    applyTheme(next)
+    flushSync(() => setTheme(next))
+  }, [])
 
   /* ---------- coordonnées ---------- */
 
@@ -3514,6 +3602,10 @@ export default function Whiteboard() {
   )
 
   const leavePresent = useCallback(() => setPresent(null), [])
+  // Stable : la lecture automatique de la barre s'en sert comme minuterie.
+  const nextScene = useCallback(() => {
+    if (presentRef.current !== null) showFrame(presentRef.current + 1)
+  }, [showFrame])
   presentRef.current = present
 
   /** Centre la vue sur un bloc, sans changer le niveau de zoom. */
@@ -3870,7 +3962,7 @@ export default function Whiteboard() {
           ? 'cell'
           : 'crosshair'
 
-  const statusLabel = { loading: '…', saving: 'Enregistrement…', saved: 'Enregistré', error: 'Non enregistré' }[status]
+  const statusLabel = { loading: '…', saving: 'Enregistrement', saved: 'Enregistré', error: 'Non enregistré' }[status]
 
   const pickColor = (value) => {
     setColor(value)
@@ -4205,6 +4297,19 @@ export default function Whiteboard() {
         <canvas ref={drawRef} className="board__canvas" />
 
         <Laser trails={lasers} view={viewRef} />
+
+        {dropping && (
+          // Modèle « File Upload » : une zone pointillée, une flèche en pixels qui monte.
+          <div className="dropzone" aria-hidden="true">
+            <span className="dropzone__icon">
+              <PixelArt name="upload" cell={3} />
+            </span>
+            <span className="dropzone__text">
+              <strong>Déposez vos fichiers ici</strong>
+              <small>images, vidéos, sons, PDF, polices, JSON…</small>
+            </span>
+          </div>
+        )}
       </div>
 
       <Library
@@ -4229,6 +4334,10 @@ export default function Whiteboard() {
         onPullAll={pullAll}
         onWipeCloud={wipeCloud}
         onDeleteAccount={deleteAccount}
+        cloudReady={cloud.configured()}
+        stats={{ local: boards.length, online: boards.filter((board) => board.cloudId).length }}
+        theme={theme}
+        onTheme={chooseTheme}
       />
 
       {tourStep !== null && (
@@ -4242,7 +4351,19 @@ export default function Whiteboard() {
 
       <ShareDialog
         open={share}
+        initialTab={shareTab}
         onClose={() => setShare(false)}
+        joinLink={
+          session
+            ? `${window.location.origin}${window.location.pathname}#s=${session.code}${session.transport === 'supabase' ? '' : '&p2p'}`
+            : ''
+        }
+        account={account}
+        onAccount={() => {
+          setShare(false)
+          setAccountOpen(true)
+        }}
+        onPublish={cloud.configured() ? publishBoard : null}
         doc={doc}
         boardName={boardName}
         session={session}
@@ -4297,19 +4418,25 @@ export default function Whiteboard() {
         onSwitch={(id) => openBoard(id)}
         onCreate={() => createBoard()}
         onRename={renameBoard}
+        onFavorite={(id) =>
+          commitIndex(
+            boards.map((board) => (board.id === id ? { ...board, favorite: !board.favorite } : board)),
+            boardIdRef.current,
+          )
+        }
         onDuplicate={duplicateBoard}
         onDelete={removeBoard}
         onExportPng={() => savePng(false)}
         onExportSelection={() => savePng(true)}
         onExportJson={saveJson}
         onImportJson={importJson}
-        onShare={() => setShare(true)}
+        onShare={() => openShare('code')}
         onTour={() => setTourStep(0)}
         onLibrary={() => setLibraryOpen(true)}
         account={account}
         cloudReady={cloud.configured()}
         onAccount={() => setAccountOpen(true)}
-        onPublicLink={publicLink}
+        onPublicLink={() => openShare('public')}
         live={Boolean(session)}
         hasSelection={selectedIds.length > 0}
       />
@@ -4339,6 +4466,7 @@ export default function Whiteboard() {
         selectedItem={selectedItem}
         frameCount={frames.length}
         timerOpen={showTimer}
+        recording={recording}
         settings={settings}
         onSetting={changeSetting}
         scale={view.scale}
@@ -4382,6 +4510,7 @@ export default function Whiteboard() {
           straightenShape,
           present: () => showFrame(0),
           toggleTimer: () => setShowTimer((open) => !open),
+          toggleRecord: () => setRecording((open) => !open),
           zoomIn: () => zoomAt(innerWidth / 2, innerHeight / 2, 1.2),
           zoomOut: () => zoomAt(innerWidth / 2, innerHeight / 2, 1 / 1.2),
           resetView,
@@ -4450,17 +4579,47 @@ export default function Whiteboard() {
         <Search items={doc.items} onGo={goToItem} onClose={() => setSearching(false)} />
       )}
 
+      {recording && (
+        <Recorder onDone={(file) => importFiles([file])} onClose={() => setRecording(false)} />
+      )}
+
+      <BoardingPass
+        invite={invite}
+        name={peerName}
+        setName={setPeerName}
+        status={liveStatus}
+        error={liveError}
+        onJoin={acceptInvite}
+        onDecline={() => {
+          setInvite(null)
+          setLiveError(null)
+        }}
+      />
+
+      <ExportDialog
+        job={exportJob}
+        onDownload={downloadPng}
+        onCopy={copyPng}
+        onClose={() => setExportJob(null)}
+      />
+
       {present !== null && (
         <Present
           index={present}
           total={frames.length}
+          onGo={showFrame}
           onPrevious={() => showFrame(present - 1)}
-          onNext={() => showFrame(present + 1)}
+          onNext={nextScene}
           onExit={leavePresent}
         />
       )}
 
-      <p className={`status status--${status}`}>{statusLabel}</p>
+      {/* Le voyant « Status » d'origine : la grille de diodes, son motif et sa couleur
+          par état, le libellé qui brille tant que ça travaille. */}
+      <p className={`status status--${status}`} role="status">
+        <Lights state={STATUS_LIGHTS[status] ?? 'Done'} words={STATUS_WORDS} calm={['Done', 'Searching']} />
+        <span className="status__said">{statusLabel}</span>
+      </p>
 
       {notice && <p className="notice">{notice}</p>}
 

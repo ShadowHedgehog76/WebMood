@@ -18,8 +18,9 @@ export const SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#
 
 /** Encre et surfaces : le texte ne porte jamais la couleur d'une série. */
 export const INK = { primary: '#1c1c1e', secondary: '#52514e', muted: '#8a8a93' }
-export const SURFACE = '#ffffff'
-export const GRID = '#e8e8ec'
+// Des variables, pour suivre le thème ; l'export PNG retombe sur les valeurs claires.
+export const SURFACE = 'var(--surface, #ffffff)'
+export const GRID = 'var(--chart-grid, #e8e8ec)'
 
 export const CHARTS = [
   { key: 'column', label: 'Colonnes' },
@@ -27,6 +28,8 @@ export const CHARTS = [
   { key: 'line', label: 'Courbes' },
   { key: 'area', label: 'Aire' },
   { key: 'pie', label: 'Camembert' },
+  { key: 'pixels', label: 'Colonnes en pixels' },
+  { key: 'dots', label: 'Aire en points' },
 ]
 
 const MAX_SERIES = SERIES.length

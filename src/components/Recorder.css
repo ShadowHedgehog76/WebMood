@@ -1,0 +1,89 @@
+/* Note vocale : modèle « Voice », peint par le moteur d'origine (voir Recorder.jsx). La
+   pilule suit le thème, comme l'encre des pixels. */
+
+.recorder {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--row-h, 56px) + 34px);
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 7px 7px 16px;
+  border-radius: 999px;
+  background: rgb(var(--surface-rgb) / 0.94);
+  border: 1px solid rgb(var(--ink) / 0.08);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 34px rgb(var(--shadow) / 0.28);
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: recorder-in var(--slow) var(--ease-spring) both;
+}
+
+/* Les peintures du moteur : leur canvas déborde (le halo), l'hôte a la taille du dessin. */
+.recorder__light,
+.recorder__wave {
+  display: inline-block;
+  flex: none;
+}
+
+/* Tant que le micro n'est pas ouvert, ou s'il est refusé, le témoin s'efface. */
+.recorder--asking .recorder__light,
+.recorder--error .recorder__light {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.recorder__hint {
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.recorder__error {
+  color: #e5484d;
+}
+
+.recorder__stop,
+.recorder__close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(var(--ink) / 0.08);
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--fast) ease, transform var(--fast) var(--ease-spring);
+}
+
+.recorder__stop:hover,
+.recorder__close:hover {
+  background: rgb(var(--ink) / 0.15);
+}
+
+.recorder__stop:active {
+  transform: scale(0.92);
+}
+
+.recorder__stop span {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #ff4d55;
+}
+
+@keyframes recorder-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recorder {
+    animation: none;
+  }
+}

@@ -1,4 +1,5 @@
-/* Barre de présentation : discrète en bas, elle s'efface tant qu'on ne la survole pas. */
+/* Barre de présentation : discrète en bas, elle s'efface tant qu'on ne la survole pas.
+   Elle suit le thème, comme le lecteur d'étapes du moteur qu'elle entoure. */
 .present {
   position: absolute;
   bottom: 22px;
@@ -7,27 +8,30 @@
   z-index: 50;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  border-radius: 14px;
-  background: rgb(28 28 30 / 0.88);
-  color: #fff;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
-  opacity: 0.35;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgb(var(--surface-rgb) / 0.92);
+  border: 1px solid rgb(var(--ink) / 0.08);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  box-shadow: 0 10px 30px rgb(var(--shadow) / 0.25);
+  opacity: 0.4;
   transition: opacity 0.2s ease;
 }
 
-.present:hover {
+.present:hover,
+.present:focus-within {
   opacity: 1;
 }
 
-.present button {
-  min-width: 30px;
-  height: 30px;
-  padding: 0 8px;
+.present > button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
   border: none;
-  border-radius: 9px;
-  background: rgb(255 255 255 / 0.1);
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.07);
   color: inherit;
   font: inherit;
   font-size: 18px;
@@ -36,30 +40,39 @@
   transition: background 0.15s ease;
 }
 
-.present button:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.22);
+.present > button:hover:not(:disabled) {
+  background: rgb(var(--ink) / 0.13);
 }
 
-.present button:disabled {
+.present > button:disabled {
   opacity: 0.3;
   cursor: default;
 }
 
-.present__count {
-  padding: 0 6px;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
+/* Le lecteur du moteur, à la hauteur de la barre. */
+.present .dui-player {
+  gap: 8px;
+}
+
+.present .dui-player-steps {
+  height: 36px;
+}
+
+.present .dui-player .dui-key {
+  width: 36px;
+  height: 36px;
 }
 
 .present__sep {
   width: 1px;
   height: 18px;
-  margin: 0 4px;
-  background: rgb(255 255 255 / 0.2);
+  margin: 0 2px;
+  background: rgb(var(--ink) / 0.14);
 }
 
-.present__exit {
-  font-size: 14px !important;
+.present .present__exit {
+  font-size: 13px;
+  font-weight: 500;
 }
 
 /* La grille fait partie du décor de travail : une scène se montre sur fond net. */

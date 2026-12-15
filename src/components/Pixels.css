@@ -1,0 +1,41 @@
+/* Dessins et textes en pixels : voir Pixels.jsx. Le moteur dessine dans un canvas qui
+   déborde de son hôte (le halo) ; l'hôte, lui, a la taille exacte du dessin. */
+
+.pix {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  vertical-align: middle;
+  overflow: visible;
+}
+
+/* Les points de suspension animés d'un libellé en cours (« Enregistrement… »). */
+.pix-dots::after {
+  content: '';
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  animation: pix-ellipsis 1.2s steps(1, end) infinite;
+}
+
+@keyframes pix-ellipsis {
+  0% {
+    content: '';
+  }
+  25% {
+    content: '.';
+  }
+  50% {
+    content: '..';
+  }
+  75% {
+    content: '...';
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pix-dots::after {
+    animation: none;
+    content: '…';
+  }
+}

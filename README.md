@@ -355,7 +355,10 @@ deviné, point-virgule ou virgule), donc prêt à porter un graphique.
 Le graphique **ne détient pas ses données** : il pointe un tableau du board. Modifier une
 cellule met la courbe à jour — c'est le même document, il n'y a rien à resynchroniser, et
 les chiffres restent lisibles à côté. Première ligne : les noms de séries. Première
-colonne : les étiquettes. Cinq formes : colonnes, barres, courbes, aire, camembert.
+colonne : les étiquettes. Sept formes : colonnes, barres, courbes, aire, camembert, et
+deux en pixels — des **colonnes en cases** (la case du haut, incomplète, à demi allumée) et
+une **aire en points**, une trame de pastilles de plus en plus pâles vers le bas, où la série
+la plus basse passe devant. Elles montent rangée par rangée à l'apparition.
 
 Le rendu est du **SVG écrit à la main**, sans bibliothèque ([chart.js](src/lib/chart.js),
 [ChartBlock.jsx](src/components/ChartBlock.jsx)) : rien à charger, et le graphique sort
@@ -382,9 +385,8 @@ Les partis pris de lisibilité valent d'être dits, parce qu'ils ne sont pas dé
 - **des graduations rondes** (0, 500, 1 000…) et une infobulle au survol, parce qu'une
   valeur écrite sur chaque point ne se lit pas.
 
-Le graphique s'affiche en clair uniquement : le tableau blanc l'est aussi, et une palette
-sombre posée dessus jurerait. Les couleurs sont regroupées en haut de
-[chart.js](src/lib/chart.js) si l'envie d'un thème sombre vient un jour.
+En thème sombre, le fond, la grille et les anneaux de séparation suivent le thème ; les six
+teintes ne changent pas. Les couleurs sont regroupées en haut de [chart.js](src/lib/chart.js).
 
 ## Cartes mentales
 
@@ -454,7 +456,10 @@ les libellés. Elle propose :
 
 - **plusieurs tableaux** : créer, renommer, dupliquer, supprimer, basculer — chacun garde son
   contenu et sa position de vue ;
-- **Image PNG** de tout le tableau ou de la seule sélection ;
+- des **favoris** : l'étoile en pixels au bout de chaque ligne fait remonter le tableau en
+  tête de liste ; rail replié, une petite étoile au coin de la vignette les signale ;
+- **Image PNG** de tout le tableau ou de la seule sélection, avec un **aperçu** avant de
+  télécharger ou de copier ;
 - **Exporter / importer un JSON** (l'import crée un nouveau tableau, il n'écrase rien).
 
 Les vignettes ne sont pas des images : chaque sauvegarde recalcule une poignée de rectangles
@@ -467,13 +472,20 @@ intacts, là où une simple polyligne les aurait aplatis —, les fils et branch
 DOM) passent par un `foreignObject` SVG — avec les canvas remplacés par leur bitmap et les
 champs de saisie réinjectés, sans quoi ils sortiraient vides ([export.js](src/lib/export.js)).
 Les images hébergées en ligne sont rapatriées en `data:` avant la sérialisation, sinon elles
-manqueraient à l'appel.
+manqueraient à l'appel. La sélection (contour, poignées) est retirée de la copie, et les
+animations y sont coupées : une image est un instant figé, et ce qui apparaît en fondu
+sortirait sinon invisible.
+
+L'aperçu ([ExportDialog.jsx](src/components/ExportDialog.jsx)) reprend le modèle « Generate » :
+des étoiles en pixels scintillent pendant le rendu, puis l'image se dévoile, avec sa taille,
+**Copier** (dans le presse-papier) et **Télécharger**.
 
 ## Compte et tableaux en ligne
 
-Le rail propose **Se connecter**, qui ouvre une fenêtre d'authentification
+Le rail propose **Se connecter**, qui ouvre la fenêtre du compte
 ([AccountDialog.jsx](src/components/AccountDialog.jsx)) : adresse et mot de passe, création de
-compte. Le serveur n'envoie aucun courriel : pas de lien de connexion, et un compte créé est
+compte. Elle tient aussi l'**apparence** (thème clair ou sombre), et s'ouvre donc même quand
+le site n'a pas de serveur de comptes. Le serveur n'envoie aucun courriel : pas de lien de connexion, et un compte créé est
 **utilisable tout de suite**, sans confirmation. Les messages d'erreur du serveur sont traduits
 en français.
 
@@ -486,14 +498,20 @@ Une fois connecté :
   ne transporte plus des mégaoctets de base64 mais des adresses, dédoublonnées par empreinte
   SHA-256 du contenu ;
 - ouvrir un tableau connu du compte mais absent de la machine **va chercher son contenu** ;
-- **Copier le lien public** publie le tableau courant et met dans le presse-papier un lien
-  `…/#b=<identifiant>` ; qui l'ouvre en récupère une copie dans ses propres tableaux.
+- **Publier un lien** ouvre l'onglet « Lien public » du partage : il publie le tableau
+  courant, copie un lien `…/#b=<identifiant>` et l'affiche en QR code ; qui l'ouvre en
+  récupère une copie dans ses propres tableaux.
 
-La fenêtre du compte offre en plus les deux forçages, quand l'aller-retour automatique ne
-suffit pas (long moment hors ligne, machine qui découvre le compte) :
+Connecté, la fenêtre montre une carte du moteur d'origine (modèle « Deploy », voir
+[Langage pixel](#langage-pixel-ux-pilot)) : l'adresse, le **nombre de tableaux en ligne** en
+chiffres de points, le nombre de tableaux de l'appareil, puis une grande pilule d'action. Elle
+offre les deux forçages, quand l'aller-retour automatique ne suffit pas (long moment hors
+ligne, machine qui découvre le compte). La vague de lumière repasse sur la carte tant que
+l'opération dure :
 
-- **Envoyer mes tableaux en ligne** : chaque tableau d'ici part en base, images comprises —
-  ce qui est sur cet ordinateur écrase la base ;
+- **Envoyer N tableaux en ligne** : chaque tableau d'ici part en base, images comprises —
+  ce qui est sur cet ordinateur écrase la base ; une vague fait passer la carte à l'écran
+  « En ligne », avec le nombre de tableaux envoyés et la durée ;
 - **Récupérer les tableaux du compte** : tous les tableaux du compte sont réécrits en local,
   le tableau ouvert se rafraîchit à l'écran — ce qui est en ligne écrase les copies locales.
 
@@ -514,8 +532,8 @@ désigneraient des lignes disparues.
 
 Le tout demande les deux clés publiques du projet, dans un `.env` local (voir
 [.env.example](.env.example)) et, pour la mise en ligne, dans les secrets du dépôt
-(`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) — sans elles, le bouton reste éteint et
-l'application fonctionne en local comme avant.
+(`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) — sans elles, la fenêtre se réduit à
+l'apparence et l'application fonctionne en local comme avant.
 
 Le serveur est un Supabase auto-hébergé, **database.stroka.cloud**, dont la base est
 partagée avec d'autres projets : tout ce que celui-ci y crée porte le préfixe `moodboard_`
@@ -547,8 +565,12 @@ clic sur son nom, et se retire de la corbeille en bout de ligne.
 
 ## Partage et collaboration
 
-Le rail propose **Partager ce tableau**, qui ouvre deux façons de faire
-([ShareDialog.jsx](src/components/ShareDialog.jsx)).
+Le rail propose **Partager ce tableau**, qui ouvre trois façons de faire
+([ShareDialog.jsx](src/components/ShareDialog.jsx)), choisies par le sélecteur « Mode » du
+moteur d'origine, à pastille glissante et traînée de pixels : **Code**, **Collaboration** et
+**Lien public**. Ce dernier, réservé aux comptes, publie le tableau d'un bouton fusée qui
+décolle puis atterrit en coche (modèle « Shipping ») ; le lien est copié et affiché en QR
+code.
 
 ### Code de partage (hors ligne)
 
@@ -560,7 +582,19 @@ une **copie indépendante** dans un nouveau tableau.
 ### Session pair-à-pair (temps réel)
 
 L'hôte ouvre une session et obtient un **code à six caractères** ; chaque personne qui le
-saisit rejoint le tableau. Les navigateurs se parlent **directement en WebRTC**
+saisit rejoint le tableau. Pendant la session, la fenêtre montre une carte « Join Call » —
+les visages des participants en initiales, « Vous et Mia en ligne », **Quitter** —, sur
+laquelle la vague passe quand quelqu'un arrive ou s'en va, et une invitation : le code en matrice de points, et un **QR code** du lien
+`…/#s=<code>`. Ce lien ouvre une **carte d'embarquement** (modèle « Boarding Pass »,
+[BoardingPass.jsx](src/components/BoardingPass.jsx)) : le code, la liaison, son nom, et
+**Rejoindre la session**. La session arrive dans un tableau neuf, pour ne rien écraser de ce
+qu'on avait ouvert.
+
+Le QR code est celui du moteur d'origine : calculé sur place, dessiné en pixels qui
+apparaissent en vague, et enregistrable en image (bouton **Image**). Comme dans le modèle, il
+suit le thème : sombre sur clair, ou clair sur sombre. Le décodeur intégré au navigateur
+(`BarcodeDetector`) le lit dans les deux cas ; certains vieux lecteurs ne savent pas lire un
+QR inversé. Les navigateurs se parlent **directement en WebRTC**
 ([session.js](src/lib/session.js), PeerJS chargé à la demande) — un annuaire public sert
 uniquement à la mise en relation, aucune donnée du tableau n'y transite.
 
@@ -688,8 +722,80 @@ un clic ou un glisser dedans déplace la vue ([Minimap.jsx](src/components/Minim
 Le document (traits, éléments, connexions, position de la vue) est enregistré automatiquement ~500 ms
 après chaque modification dans **IndexedDB** (`moodboard` › `boards`), un enregistrement par
 tableau plus un index, avec repli sur `localStorage` — et, si un compte est connecté, une
-copie en base (voir plus haut). L'indicateur en bas à droite affiche l'état. Tout est rechargé au
+copie en base (voir plus haut). L'indicateur en haut à droite est le voyant « Status » du
+moteur d'origine : une grille de diodes dont le motif change avec l'état. Il s'anime pendant
+l'enregistrement, devient une coche verte une fois fait, et prend un autre motif en cas
+d'erreur. Tout est rechargé au
 démarrage ; le bouton 🗑 vide le tableau (annulable avec `⌘Z`).
+
+## Thème clair et sombre
+
+L'interrupteur est dans la fenêtre du compte, ligne **Apparence**. C'est le « Day Night » du
+moteur d'origine : une pastille qui glisse, un **soleil** ou une **lune en pixel-art**. Au
+basculement, une **vague de lumière** (WebGL) traverse tout l'écran : le moteur photographie
+la page avant et après le changement, puis passe de l'une à l'autre. La photo reprend les
+feuilles de style, les images et les vidéos visibles, pour que rien ne disparaisse le temps de
+la vague.
+Le choix est retenu ; sans choix, le thème suit celui du système. Un petit script dans
+`index.html` le pose avant le premier affichage, pour éviter un éclair blanc.
+
+Les composants n'écrivent plus de gris en dur : ils piochent dans une vingtaine de variables
+définies dans [index.css](src/index.css) (`--surface`, `--text`, `--text-2`…), et le thème
+sombre ne fait que les redéfinir sous `:root[data-theme='dark']`. Les transparences passent par
+des triplets RGB — `rgb(var(--ink) / 0.06)` assombrit en clair et éclaircit en sombre.
+
+Le **contenu** garde ses couleurs, à une exception près : l'**encre noire** par défaut, qui
+disparaîtrait sur fond sombre, s'y affiche claire — traits, textes, formes et fils
+([theme.js](src/lib/theme.js)). Le surligneur, qui multiplie en clair, éclaire en sombre.
+Le document, lui, ne change pas : l'**export PNG reste sur fond blanc**, encre noire.
+
+## Présentation et note vocale
+
+Dès qu'un **cadre** existe, la barre d'outils propose **Présenter**. La barre du bas porte le
+lecteur « Step Player » du moteur d'origine ([Present.jsx](src/components/Present.jsx)) : une
+marche par scène, la
+scène en cours allongée en rangée de cases, un clic sur une marche pour y sauter, et une
+**lecture automatique** qui remplit la barre case après case et passe à la scène suivante
+toutes les six secondes.
+
+Le micro de la barre d'outils enregistre une **note vocale** (modèle « Record »,
+[Recorder.jsx](src/components/Recorder.jsx)) : une pilule en bas de l'écran, un voyant rouge
+qui clignote, le chrono en chiffres roulants, l'onde du micro en colonnes de pixels. Le carré rouge (ou Entrée) garde
+la note, qui devient un bloc audio au centre de la vue ; Échap l'abandonne. Le glisser de
+fichiers sur le tableau affiche, lui, une zone de dépôt avec une flèche en pixels qui monte
+(modèle « File Upload »).
+
+## Langage pixel (UX Pilot)
+
+Les éléments repris des modèles UX Pilot ne sont pas des imitations : l'appli embarque le
+**moteur PixelUI d'origine** ([src/vendor/pixel-ui](src/vendor/pixel-ui/README.md)), chargé à
+la demande dans un morceau à part, et ce sont ses propres composants qui s'affichent :
+interrupteur jour / nuit, sélecteur, QR, fusée, voyant, lecteur d'étapes, et les cartes à
+vague de lumière, dont l'appli fournit les écrans
+([PixelUi.jsx](src/components/PixelUi.jsx)). Le moteur suit le thème de l'appli.
+
+Le reste du pixel-art passe par le peintre du moteur
+([Pixels.jsx](src/components/Pixels.jsx)), sur la même grille de 3 px et avec le même éclat :
+les **dessins** décrits en lignes de caractères ([pixels.js](src/lib/pixels.js)), les
+**textes** en glyphes 5 × 7 (codes de session) et les **chiffres roulants**. Tout s'arrête si
+le système demande moins de mouvement.
+
+| Modèle | Où |
+| --- | --- |
+| Day Night | interrupteur de thème, fenêtre du compte |
+| Deploy | carte du compte, envoi des tableaux |
+| Status | indicateur d'enregistrement |
+| Mode | onglets du partage |
+| Shipping | publication d'un lien public |
+| QR Code | liens public et d'invitation |
+| Join Call | carte de la session en cours |
+| Boarding Pass | invitation `#s=<code>` |
+| Step Player | barre de présentation |
+| Generate | aperçu de l'export PNG |
+| File Upload | zone de dépôt de fichiers |
+| Record | note vocale |
+| Star | tableaux favoris |
+| Bars, Chart | graphiques en cases et en points |
 
 ## Animations
 
@@ -738,8 +844,14 @@ src/
     ContextBar.jsx          barre des réglages du moment, largeur animée
     BoardRail.jsx           barre latérale : tableaux, vignettes, export PNG/JSON, import
     Minimap.jsx             vue d'ensemble et navigation
-    ShareDialog.jsx         code de partage et session pair-à-pair
-    AccountDialog.jsx       connexion et création de compte
+    ShareDialog.jsx         partage : code, session, lien public
+    BoardingPass.jsx        invitation à une session (lien #s=)
+    AccountDialog.jsx       compte, envoi / récupération, apparence
+    ExportDialog.jsx        aperçu de l'export PNG
+    Recorder.jsx            note vocale : chrono, onde, enregistrement
+    Present.jsx             barre de présentation (marches, lecture automatique)
+    PixelUi.jsx             composants du moteur PixelUI (jour / nuit, QR, cartes…)
+    Pixels.jsx              pixel-art, textes et chiffres peints par le moteur
     ChatRail.jsx            rail droit : participants repliés, tchat déployé
     QuickChat.jsx           saisie rapide ouverte à la position du curseur
     Pings.jsx               ondes visuelles pour pointer un endroit
@@ -786,10 +898,17 @@ src/
     shake.js                détection du secouage de souris
     caret.js                position à l'écran du curseur de saisie
     preview.js              vignette d'un tableau : rectangles normalisés stockés dans l'index
+    theme.js                thème clair / sombre : choix, encre par défaut adaptée
+    pixels.js               dessins pixel-art, glyphes 5 × 7
+    pixelui.js              chargement du moteur PixelUI, thème partagé
     palette.js              palette générée (16 teintes × 5 valeurs + gris)
     images.js               recadrage normalisé et masques d'image
     swatch.js               teintes dominantes d'une image
     lasso.js                appartenance à un tracé de sélection
+  vendor/
+    pixel-ui/               moteur PixelUI d'UX Pilot, copié avec ses correctifs
+scripts/
+  vendor-pixel-ui.mjs       recopie le moteur et applique les correctifs
 ```
 
 Le document est `{ strokes, items, links }` — un `item` est une image, un bloc de code, un

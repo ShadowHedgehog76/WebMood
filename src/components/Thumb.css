@@ -8,8 +8,8 @@
   width: 40px;
   height: 40px;
   border-radius: 6px;
-  border: 1px solid rgba(0, 0, 0, 0.14);
-  background: #fbfbfd;
+  border: 1px solid rgb(var(--ink) / 0.14);
+  background: var(--thumb-paper);
   overflow: hidden;
 }
 
@@ -24,7 +24,7 @@
 .thumb__rect {
   position: absolute;
   border-radius: 1px;
-  background: #c9c9d2;
+  background: var(--thumb-rect);
 }
 
 .thumb__rect--group {
@@ -33,7 +33,7 @@
 
 .thumb__rect--stroke {
   background: none;
-  border: 1px solid #b6b6c0;
+  border: 1px solid var(--thumb-line);
   border-radius: 40%;
   opacity: 0.7;
 }

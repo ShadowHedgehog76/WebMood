@@ -3,7 +3,7 @@
   height: 100%;
   width: 100%;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .board__surface {
@@ -37,10 +37,69 @@
   content: '';
   position: absolute;
   inset: 12px;
-  border: 2px dashed #3b82f6;
+  border: 2px dashed rgb(var(--ink) / 0.22);
   border-radius: 18px;
-  background: rgba(59, 130, 246, 0.05);
+  background: rgb(var(--ink) / 0.03);
   pointer-events: none;
+}
+
+/* Le cartouche du dépôt, au centre : modèle « File Upload ». */
+.dropzone {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 26px 16px 16px;
+  border: 1.5px dashed rgb(var(--ink) / 0.28);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 18px 44px rgb(var(--shadow) / 0.18);
+  color: var(--text);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: dropzone-in var(--base) var(--ease-spring) both;
+}
+
+.dropzone__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  background: rgb(var(--ink) / 0.06);
+}
+
+/* La flèche monte et redescend, comme pour dire « lâchez ». */
+.dropzone__icon .pix {
+  animation: dropzone-lift 1s var(--ease) infinite alternate;
+}
+
+.dropzone__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 14px;
+}
+
+.dropzone__text small {
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+@keyframes dropzone-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%) scale(0.96);
+  }
+}
+
+@keyframes dropzone-lift {
+  to {
+    transform: translateY(-3px);
+  }
 }
 
 /* ---------- barre d'outils ---------- */
@@ -72,10 +131,10 @@
   gap: 5px;
   padding: 8px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgb(var(--surface-rgb) / 0.86);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 10px 30px rgba(15, 15, 20, 0.12);
+  border: 1px solid rgb(var(--ink) / 0.06);
+  box-shadow: 0 10px 30px rgb(var(--shadow) / 0.12);
 }
 
 .toolbar {
@@ -88,10 +147,10 @@
   gap: 5px;
   padding: 8px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgb(var(--surface-rgb) / 0.86);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 12px 32px rgba(15, 15, 20, 0.14);
+  border: 1px solid rgb(var(--ink) / 0.06);
+  box-shadow: 0 12px 32px rgb(var(--shadow) / 0.14);
   user-select: none;
 }
 
@@ -105,7 +164,7 @@
   width: 1px;
   height: 24px;
   margin: 0 2px;
-  background: rgba(0, 0, 0, 0.08);
+  background: rgb(var(--ink) / 0.08);
 }
 
 .tool,
@@ -129,7 +188,7 @@
 
 .tool:hover:not(:disabled),
 .size:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgb(var(--ink) / 0.06);
 }
 
 .tool:active:not(:disabled),
@@ -154,8 +213,8 @@
 }
 
 .tool.is-active {
-  background: #1c1c1e;
-  color: #fff;
+  background: var(--strong);
+  color: var(--on-strong);
 }
 
 .tool:disabled {
@@ -176,11 +235,11 @@
 .size span {
   display: block;
   border-radius: 50%;
-  background: #1c1c1e;
+  background: var(--strong);
 }
 
 .size.is-active {
-  background: rgba(0, 0, 0, 0.09);
+  background: rgb(var(--ink) / 0.09);
 }
 
 /* ---------- épaisseur libre ---------- */
@@ -191,12 +250,12 @@
   padding: 0 8px;
   font-size: 11.5px;
   font-variant-numeric: tabular-nums;
-  color: #6f6f7a;
+  color: var(--text-2);
 }
 
 .size--custom.is-active {
-  background: #1c1c1e;
-  color: #fff;
+  background: var(--strong);
+  color: var(--on-strong);
 }
 
 .menu__panel--size {
@@ -209,13 +268,13 @@
 
 .menu__panel--size input[type='range'] {
   width: 150px;
-  accent-color: #1c1c1e;
+  accent-color: var(--text);
 }
 
 .menu__panel--size span {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
-  color: #6f6f7a;
+  color: var(--text-2);
   white-space: nowrap;
 }
 
@@ -230,11 +289,11 @@
   background:
     radial-gradient(circle at center, var(--swatch) 0 12px, transparent 12px),
     conic-gradient(#e5484d, #f5a623, #30a46c, #3b82f6, #8b5cf6, #e5484d);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.1);
 }
 
 .colorbtn.is-active {
-  box-shadow: 0 0 0 2px #1c1c1e;
+  box-shadow: 0 0 0 2px var(--text);
 }
 
 .menu__panel--palette {
@@ -252,7 +311,7 @@
 .palette__quick {
   padding-bottom: 6px;
   margin-bottom: 2px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  border-bottom: 1px solid rgb(var(--ink) / 0.07);
 }
 
 .palette__quick button,
@@ -274,7 +333,7 @@
   padding: 0;
   cursor: pointer;
   background: var(--swatch);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.12);
   transition: transform 0.1s ease;
 }
 
@@ -284,7 +343,7 @@
 }
 
 .palette__row button.is-active {
-  box-shadow: 0 0 0 2px #1c1c1e;
+  box-shadow: 0 0 0 2px var(--text);
 }
 
 .palette__custom {
@@ -295,14 +354,14 @@
   overflow: hidden;
   cursor: pointer;
   background: var(--swatch);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.12);
 }
 
 .palette__custom::after {
   content: '+';
   color: #fff;
   font-size: 13px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 1px 2px rgb(var(--shadow) / 0.4);
 }
 
 .palette__custom input {
@@ -332,10 +391,10 @@
   overflow: visible;
   box-sizing: border-box;
   border-radius: 14px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgb(var(--ink) / 0.06);
+  background: rgb(var(--surface-rgb) / 0.9);
   backdrop-filter: blur(16px);
-  box-shadow: 0 10px 26px rgba(15, 15, 20, 0.14);
+  box-shadow: 0 10px 26px rgb(var(--shadow) / 0.14);
   opacity: 0;
   pointer-events: none;
   transform: translateX(-50%) translateY(10px) scale(0.94);
@@ -356,7 +415,7 @@
   width: 1px;
   height: 22px;
   margin: 0 4px;
-  background: rgba(0, 0, 0, 0.09);
+  background: rgb(var(--ink) / 0.09);
 }
 
 .context-bar .chip {
@@ -364,7 +423,7 @@
 }
 
 .context-bar .chip:hover:not(.is-active) {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgb(var(--ink) / 0.06);
 }
 
 .context-bar__inner {
@@ -388,19 +447,19 @@
   padding: 0 11px;
   border: 0;
   border-radius: 9px;
-  background: rgba(0, 0, 0, 0.05);
+  background: rgb(var(--ink) / 0.05);
   font-size: 12px;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .chip:hover {
-  background: rgba(0, 0, 0, 0.09);
+  background: rgb(var(--ink) / 0.09);
 }
 
 .chip.is-active {
-  background: #1c1c1e;
-  color: #fff;
+  background: var(--strong);
+  color: var(--on-strong);
 }
 
 /* ---------- flèches de connexion ---------- */
@@ -417,12 +476,12 @@
 }
 
 .arrow:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgb(var(--ink) / 0.06);
 }
 
 .arrow.is-active {
-  background: #1c1c1e;
-  color: #fff;
+  background: var(--strong);
+  color: var(--on-strong);
 }
 
 @keyframes tip-in {
@@ -445,10 +504,10 @@
   padding: 6px;
   min-width: 178px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.96);
+  background: rgb(var(--surface-rgb) / 0.96);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  box-shadow: 0 14px 34px rgba(15, 15, 20, 0.2);
+  border: 1px solid rgb(var(--ink) / 0.07);
+  box-shadow: 0 14px 34px rgb(var(--shadow) / 0.2);
 }
 
 .context button {
@@ -464,7 +523,7 @@
 .context__sep {
   height: 1px;
   margin: 3px 6px;
-  background: rgba(0, 0, 0, 0.08);
+  background: rgb(var(--ink) / 0.08);
 }
 
 .context button {
@@ -477,11 +536,11 @@
 .context kbd {
   font: inherit;
   font-size: 11px;
-  color: #9a9aa3;
+  color: var(--text-3);
 }
 
 .context button:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgb(var(--ink) / 0.06);
 }
 
 .context__danger {
@@ -503,10 +562,10 @@
   margin: 0;
   padding: 9px 16px;
   border-radius: 999px;
-  background: rgba(28, 28, 30, 0.92);
-  color: #fff;
+  background: rgb(var(--ink) / 0.92);
+  color: var(--on-strong);
   font-size: 12.5px;
-  box-shadow: 0 8px 24px rgba(15, 15, 20, 0.22);
+  box-shadow: 0 8px 24px rgb(var(--shadow) / 0.22);
   pointer-events: none;
   animation: notice-in 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -529,12 +588,12 @@
   gap: 6px;
   padding: 5px 9px;
   border-radius: 8px;
-  background: rgba(28, 28, 30, 0.92);
-  color: #fff;
+  background: rgb(var(--ink) / 0.92);
+  color: var(--on-strong);
   font-size: 11.5px;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 6px 18px rgba(15, 15, 20, 0.24);
+  box-shadow: 0 6px 18px rgb(var(--shadow) / 0.24);
 }
 
 .tip kbd {
@@ -542,7 +601,7 @@
   font-size: 10.5px;
   padding: 1px 5px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgb(var(--surface-rgb) / 0.16);
 }
 
 .prompt {
@@ -554,7 +613,7 @@
   padding: 5px 12px;
   border-radius: 999px;
   background: rgba(59, 130, 246, 0.12);
-  color: #2f6fd0;
+  color: var(--accent-text);
   font-size: 11.5px;
   pointer-events: none;
   user-select: none;
@@ -611,12 +670,12 @@
 
 .menu__panel--shapes em {
   font-style: normal;
-  color: #8a8a93;
+  color: var(--text-3);
   font-size: 11.5px;
 }
 
 .menu__panel--shapes button.is-active {
-  background: rgba(0, 0, 0, 0.08);
+  background: rgb(var(--ink) / 0.08);
 }
 
 .chip--icon {
@@ -646,10 +705,10 @@
   padding: 6px;
   min-width: 156px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgb(var(--surface-rgb) / 0.94);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 14px 34px rgba(15, 15, 20, 0.18);
+  border: 1px solid rgb(var(--ink) / 0.06);
+  box-shadow: 0 14px 34px rgb(var(--shadow) / 0.18);
 }
 
 .menu__panel:not(.menu__panel--palette) button {
@@ -665,7 +724,7 @@
 }
 
 .menu__panel:not(.menu__panel--palette) button:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgb(var(--ink) / 0.06);
 }
 
 .menu__panel strong {
@@ -675,7 +734,7 @@
 
 .menu__panel span {
   font-size: 11px;
-  color: #8a8a93;
+  color: var(--text-3);
 }
 
 /* ---------- zoom ---------- */
@@ -685,10 +744,10 @@
   align-items: center;
   padding: 4px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.86);
+  background: rgb(var(--surface-rgb) / 0.86);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 12px 32px rgba(15, 15, 20, 0.14);
+  border: 1px solid rgb(var(--ink) / 0.06);
+  box-shadow: 0 12px 32px rgb(var(--shadow) / 0.14);
   user-select: none;
 }
 
@@ -703,7 +762,7 @@
 }
 
 .zoom button:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: rgb(var(--ink) / 0.06);
 }
 
 .zoom__label {
@@ -714,28 +773,45 @@
 
 /* ---------- état d'enregistrement ---------- */
 
+/* Voyant d'enregistrement : le « Status » d'origine (voir PixelUi.jsx) dans une pilule. */
 .status {
   position: absolute;
-  top: 26px;
-  right: 26px;
+  top: 18px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin: 0;
+  padding: 5px 11px 5px 9px;
+  border-radius: 999px;
+  background: rgb(var(--surface-rgb) / 0.72);
+  backdrop-filter: blur(12px);
   font-size: 11px;
-  color: #9a9aa3;
+  color: var(--text-3);
   user-select: none;
   pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-
-.status--saving {
-  color: #b0b0b8;
-}
-
-.status--error {
-  color: #e5484d;
+  transition:
+    opacity 0.3s ease,
+    color 0.3s ease;
 }
 
 .status--loading {
   opacity: 0;
+}
+
+/* Le voyant dit son état aux lecteurs d'écran ; à l'écran, c'est son libellé qui parle. */
+.status__said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Le libellé du voyant, à la taille de la pastille. */
+.status .dui-lights-words {
+  font-size: 11px;
 }
 
 @media (max-width: 640px) {

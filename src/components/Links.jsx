@@ -12,6 +12,7 @@ import {
 } from '../lib/links.js'
 import { DOUBLE_SPREAD, dashArray, isDouble } from '../lib/dashes.js'
 import { branchPath } from '../lib/mindmap.js'
+import { inkCss } from '../lib/theme.js'
 import './Links.css'
 
 /**
@@ -84,7 +85,7 @@ function Links({ links, items, branches, view, selectedId, interactive, pending,
       })}
 
       {links.map((link) => {
-        const color = link.color || '#1c1c1e'
+        const color = inkCss(link.color || '#1c1c1e')
         const width = (link.width || 2) * view.scale
         const selected = selectedId === link.id
 

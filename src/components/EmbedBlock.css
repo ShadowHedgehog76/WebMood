@@ -5,8 +5,8 @@
   height: 100%;
   border-radius: calc(10px * var(--inv));
   overflow: hidden;
-  background: #fff;
-  box-shadow: 0 calc(4px * var(--inv)) calc(16px * var(--inv)) rgba(15, 15, 20, 0.14);
+  background: var(--surface);
+  box-shadow: 0 calc(4px * var(--inv)) calc(16px * var(--inv)) rgb(var(--shadow) / 0.14);
 }
 
 .embed iframe {
@@ -37,7 +37,7 @@
   padding: calc(12px * var(--inv)) calc(14px * var(--inv));
   text-decoration: none;
   color: inherit;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid rgb(var(--ink) / 0.08);
 }
 
 .embed__icon {
@@ -46,13 +46,13 @@
   height: calc(32px * var(--inv));
   border-radius: calc(7px * var(--inv));
   object-fit: contain;
-  background: #f2f2f4;
+  background: var(--surface-2);
 }
 
 .embed__icon--fallback {
   display: grid;
   place-items: center;
-  color: #8a8a93;
+  color: var(--text-3);
 }
 
 .embed__text {
@@ -67,7 +67,7 @@
 
 .embed__text small {
   font-size: calc(11px * var(--inv));
-  color: #8a8a93;
+  color: var(--text-3);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

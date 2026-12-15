@@ -1,0 +1,125 @@
+/* Composants du moteur PixelUI (voir PixelUi.jsx).
+
+   Le moteur habille son hôte en carte de démonstration (.dui : 200 px de haut, marges,
+   fond, coins de 34 px, apparition en zoom). Ici, ses composants se fondent dans
+   l'interface : l'hôte ne garde que les variables de couleur du moteur. Les sélecteurs
+   sont doublés pour passer devant ses styles, injectés après les nôtres. */
+
+.pxui.pxui.dui {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+.pxui.pxui.dui-arrive {
+  animation: none;
+}
+
+/* ---------- jour / nuit ---------- */
+
+.pxui-daynight {
+  display: inline-flex;
+  flex: none;
+}
+
+/* ---------- sélecteur de mode ---------- */
+
+.pxui.pxui.pxui-mode {
+  display: flex;
+  min-width: 0;
+}
+
+.pxui-mode .dui-mode {
+  max-width: 100%;
+}
+
+/* ---------- QR ---------- */
+
+.pxqr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Le champ du modèle (saisie + « Generate ») : l'appli fournit le lien elle-même. */
+.pxui-qr .dui-qr-field {
+  display: none;
+}
+
+.pxui-qr .dui-qr {
+  gap: 0;
+}
+
+.pxqr__save {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.07);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pxqr__save:hover {
+  background: rgb(var(--ink) / 0.12);
+  color: var(--text);
+}
+
+/* ---------- fusée ---------- */
+
+.pxui.pxui.pxui-ship {
+  display: inline-flex;
+}
+
+/* ---------- voyant ---------- */
+
+.pxui.pxui.pxui-lights {
+  display: inline-flex;
+}
+
+/* Le voyant sert d'indicateur : pas de sélecteur d'états, pas de clic. */
+.pxui-lights .dui-lights-seg {
+  display: none;
+}
+
+.pxui-lights .dui-lights-pill {
+  padding: 0;
+  gap: 7px;
+  background: none;
+  pointer-events: none;
+}
+
+/* ---------- lecteur d'étapes ---------- */
+
+.pxui.pxui.pxui-player {
+  display: inline-flex;
+}
+
+/* ---------- cartes lightwave ---------- */
+
+.pxui.pxui.pxui-card {
+  width: 100%;
+}
+
+.pxui-card .dui-lws {
+  width: auto;
+  height: auto;
+}
+
+/* Une seule carte : la cellule du moteur ne doit ni teinter ni rogner la carte. */
+.pxui.pxui .dui.dui-lws-cell {
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.pxui.pxui .dui-lws-cell.dui-arrive {
+  animation: none;
+}

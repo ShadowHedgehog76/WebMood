@@ -5,8 +5,8 @@
   width: 100%;
   height: 100%;
   border-radius: calc(10px * var(--inv));
-  background: #fff;
-  box-shadow: 0 calc(4px * var(--inv)) calc(16px * var(--inv)) rgba(15, 15, 20, 0.14);
+  background: var(--surface);
+  box-shadow: 0 calc(4px * var(--inv)) calc(16px * var(--inv)) rgb(var(--shadow) / 0.14);
   overflow: hidden;
 }
 
@@ -20,14 +20,14 @@
   top: calc(8px * var(--inv));
   font-size: calc(12px * var(--inv));
   font-weight: 600;
-  color: #1c1c1e;
+  color: var(--text);
 }
 
 .chart__tick,
 .chart__label {
   font-size: calc(9.5px * var(--inv));
   font-family: inherit;
-  fill: #8a8a93;
+  fill: var(--text-3);
 }
 
 .chart__tick {
@@ -35,7 +35,7 @@
 }
 
 .chart__label {
-  fill: #52514e;
+  fill: var(--text-2);
 }
 
 /* La légende est toujours là dès deux séries : l'identité ne tient jamais à la
@@ -52,7 +52,7 @@
   padding: 0;
   list-style: none;
   font-size: calc(10px * var(--inv));
-  color: #52514e;
+  color: var(--text-2);
 }
 
 .chart__legend li {
@@ -64,7 +64,7 @@
 
 .chart__legend b {
   font-variant-numeric: tabular-nums;
-  color: #1c1c1e;
+  color: var(--text);
 }
 
 .chart__legend--pie {
@@ -109,5 +109,23 @@
   text-align: center;
   font-size: calc(11px * var(--inv));
   line-height: 1.5;
-  color: #8a8a93;
+  color: var(--text-3);
+}
+
+/* Cases et points des graphiques pixel : ils montent rangée par rangée à l'apparition. */
+.chart__cell {
+  animation: chart-cell 0.18s steps(2, end) backwards;
+  animation-delay: calc(var(--row, 0) * 28ms + var(--col, 0) * 12ms);
+}
+
+@keyframes chart-cell {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart__cell {
+    animation: none;
+  }
 }

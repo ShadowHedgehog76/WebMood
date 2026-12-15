@@ -6,15 +6,15 @@
   height: 100%;
   border-radius: calc(10px * var(--inv));
   overflow: hidden;
-  background: #fff;
-  box-shadow: 0 calc(4px * var(--inv)) calc(16px * var(--inv)) rgba(15, 15, 20, 0.14);
+  background: var(--surface);
+  box-shadow: 0 calc(4px * var(--inv)) calc(16px * var(--inv)) rgb(var(--shadow) / 0.14);
 }
 
 .swatches__name {
   padding: calc(6px * var(--inv)) calc(10px * var(--inv));
   font-size: calc(11px * var(--inv));
   font-weight: 600;
-  color: #6b6b73;
+  color: var(--text-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -1,0 +1,92 @@
+/* Invitation : la carte « Boarding Pass » du moteur (voir BoardingPass.jsx), posée sur
+   un fond plein pour rester lisible au-dessus du tableau. */
+
+.boarding {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: rgb(15 15 20 / 0.3);
+  backdrop-filter: blur(3px);
+  animation: fade-in var(--base) ease;
+}
+
+.boarding__ticket {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(296px, calc(100vw - 40px));
+  padding: 16px 16px 10px;
+  border-radius: 30px;
+  background: var(--surface);
+  border: 1px solid rgb(var(--ink) / 0.07);
+  box-shadow: 0 24px 60px rgb(var(--shadow) / 0.3);
+  animation: boarding-in var(--slow) var(--ease-spring) both;
+}
+
+/* Le nom, sur la dernière ligne de la carte, en face de son libellé. */
+.boarding__name {
+  position: absolute;
+  top: 198px;
+  right: 22px;
+  width: 128px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(var(--dui-ink), calc(0.07 * var(--dui-fill)));
+  color: rgba(var(--dui-ink), 0.92);
+  font: 500 13px/24px -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  text-align: right;
+  outline: none;
+}
+
+.boarding__name::placeholder {
+  color: rgba(var(--dui-ink), 0.35);
+}
+
+.boarding__name:focus {
+  background: rgba(var(--dui-ink), calc(0.12 * var(--dui-fill)));
+}
+
+.boarding__later {
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color var(--fast) ease;
+}
+
+.boarding__later:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.boarding__later:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.boarding__error {
+  width: 100%;
+  margin: 0 0 6px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: #c2373b;
+  font-size: 12.5px;
+}
+
+@keyframes boarding-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}

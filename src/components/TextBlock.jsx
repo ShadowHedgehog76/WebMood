@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { readableOn } from '../lib/palette.js'
+import { inkCss } from '../lib/theme.js'
 import './TextBlock.css'
 
 /** Note (fond coloré) ou texte simple, éditable au double-clic. */
@@ -15,7 +16,7 @@ export default function TextBlock({ item, editing, onChange, onEdit }) {
 
   const style = {
     '--tint': item.color,
-    color: note ? readableOn(item.color) : item.color,
+    color: note ? readableOn(item.color) : inkCss(item.color),
     fontSize: item.size ?? 16,
   }
 

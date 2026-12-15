@@ -65,6 +65,7 @@ import {
   IconTable,
   IconText,
   IconTimer,
+  IconMic,
   IconTrash,
   IconTriangle,
   IconUndo,
@@ -118,6 +119,7 @@ export default function Toolbar({
   selectedItem,
   frameCount,
   timerOpen,
+  recording,
   settings,
   onSetting,
   scale,
@@ -848,6 +850,13 @@ export default function Toolbar({
           {...tipProps('Minuteur partagé')}
         >
           <IconTimer />
+        </button>
+        <button
+          className={`tool ${recording ? 'is-active' : ''}`}
+          onClick={actions.toggleRecord}
+          {...tipProps('Note vocale')}
+        >
+          <IconMic />
         </button>
       </div>
 

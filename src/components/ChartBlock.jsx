@@ -63,8 +63,9 @@ export default function ChartBlock({ item, table, active }) {
     <div className="chart__tip" style={{ left: hover.x, top: hover.y }}>
       <strong>{hover.label}</strong>
       <span>
-        {hover.serie ? `${hover.serie} · ` : ''}
-        {formatValue(hover.value)}
+        {hover.serie ?? ''}
+        {hover.serie && hover.value !== null && hover.value !== undefined ? ' · ' : ''}
+        {hover.value !== null && hover.value !== undefined ? formatValue(hover.value) : ''}
       </span>
     </div>
   )
@@ -292,6 +293,59 @@ export default function ChartBlock({ item, table, active }) {
             )
           })}
 
+        {kind === 'pixels' &&
+          pixelColumns({ data, plot, band, thickness, atValue, scale }).map((cell) => (
+            <rect
+              key={cell.key}
+              className="chart__cell"
+              x={cell.x}
+              y={cell.y}
+              width={cell.size}
+              height={cell.size}
+              rx={cell.size > 5 ? 1 : 0}
+              fill={SERIES[cell.serie % SERIES.length]}
+              opacity={cell.partial ? 0.42 : 1}
+              style={{ '--row': cell.row, '--col': cell.col }}
+            />
+          ))}
+
+        {kind === 'dots' &&
+          dotArea({ data, plot, band, atValue, scale }).map((dot) => (
+            <circle
+              key={dot.key}
+              className="chart__cell"
+              cx={dot.x}
+              cy={dot.y}
+              r={dot.r}
+              fill={SERIES[dot.serie % SERIES.length]}
+              opacity={dot.opacity}
+              style={{ '--row': dot.row, '--col': dot.col }}
+            />
+          ))}
+
+        {/* Survol des graphiques en pixels : une case invisible par étiquette. */}
+        {(kind === 'pixels' || kind === 'dots') &&
+          data.labels.map((label, index) => (
+            <rect
+              key={`hit-${index}`}
+              x={plot.x + index * band}
+              y={plot.y}
+              width={band}
+              height={plot.h}
+              fill="transparent"
+              onPointerEnter={(event) =>
+                active &&
+                setHover({
+                  label,
+                  serie: many ? data.series.map((serie) => `${serie.name} ${formatValue(serie.values[index])}`).join(' · ') : null,
+                  value: many ? null : data.series[0].values[index],
+                  x: event.nativeEvent.offsetX,
+                  y: event.nativeEvent.offsetY,
+                })
+              }
+            />
+          ))}
+
         {/* Étiquettes de catégories, une sur n quand la place manque. */}
         {data.labels.map((label, index) => {
           const every = Math.ceil(data.labels.length / (horizontal ? 12 : 8))
@@ -325,4 +379,95 @@ export default function ChartBlock({ item, table, active }) {
       {tip}
     </div>
   )
+}
+
+/**
+ * Colonnes en cases, modèle « Bars » : chaque valeur devient une pile de carrés, et la
+ * case du haut, incomplète, n'est qu'à moitié allumée. Les séries se rangent côte à côte
+ * comme dans l'histogramme ordinaire.
+ */
+function pixelColumns({ data, plot, band, thickness, atValue, scale }) {
+  const cells = []
+  const width = Math.max(2, thickness - GAP)
+  const unit = Math.max(3, Math.min(12, Math.round(plot.h / 16), width + 1))
+  const across = Math.max(1, Math.floor((width + 1) / unit))
+  const size = unit - 1
+  const zero = atValue(Math.max(scale.min, 0))
+  const base = plot.y + (1 - zero) * plot.h
+
+  data.series.forEach((serie, s) => {
+    serie.values.forEach((value, index) => {
+      const offset = index * band + (band - thickness * data.series.length) / 2 + s * thickness
+      const left = plot.x + offset + (width - (across * unit - 1)) / 2
+      const height = Math.abs(atValue(value) - zero) * plot.h
+      const count = height / unit
+      const full = Math.floor(count)
+      const rows = full + (count - full > 0.2 ? 1 : 0)
+      const up = value >= 0
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < across; col++) {
+          cells.push({
+            key: `${s}-${index}-${row}-${col}`,
+            x: left + col * unit,
+            y: up ? base - (row + 1) * unit + 1 : base + row * unit,
+            size,
+            serie: s,
+            partial: row >= full,
+            row,
+            col: index,
+          })
+        }
+      }
+    })
+  })
+  return cells
+}
+
+/**
+ * Aire en matrice de points, modèle « Chart » : une trame régulière, allumée sous la
+ * courbe et de plus en plus pâle vers le bas. À chaque hauteur, la série la plus basse
+ * passe devant : les aires se lisent en couches.
+ */
+function dotArea({ data, plot, band, atValue, scale }) {
+  const pitch = Math.max(6, Math.min(14, Math.round(plot.h / 14)))
+  const columns = Math.max(2, Math.floor(plot.w / pitch))
+  const rowsMax = Math.floor(plot.h / pitch)
+  const zero = atValue(Math.max(scale.min, 0))
+  const centers = data.labels.map((_, index) => plot.x + index * band + band / 2)
+
+  // La valeur d'une série à l'abscisse x, par interpolation entre deux étiquettes.
+  const valueAt = (values, x) => {
+    if (x <= centers[0]) return values[0]
+    if (x >= centers[centers.length - 1]) return values[values.length - 1]
+    const index = centers.findIndex((center) => center >= x)
+    const t = (x - centers[index - 1]) / (centers[index] - centers[index - 1])
+    return values[index - 1] + (values[index] - values[index - 1]) * t
+  }
+
+  const dots = []
+  for (let col = 0; col < columns; col++) {
+    const x = plot.x + pitch / 2 + col * (plot.w - pitch) / Math.max(1, columns - 1)
+    const heights = data.series.map((serie) => Math.max(0, atValue(valueAt(serie.values, x)) - zero) * plot.h)
+    for (let row = 0; row < rowsMax; row++) {
+      const level = (row + 0.5) * pitch
+      // La série la plus basse qui couvre encore ce point.
+      let owner = -1
+      heights.forEach((height, s) => {
+        if (height >= level && (owner === -1 || height < heights[owner])) owner = s
+      })
+      if (owner === -1) continue
+      const depth = level / heights[owner]
+      dots.push({
+        key: `${col}-${row}`,
+        x,
+        y: plot.y + (1 - zero) * plot.h - level,
+        r: pitch * 0.32,
+        serie: owner,
+        opacity: 0.25 + 0.75 * depth,
+        row,
+        col,
+      })
+    }
+  }
+  return dots
 }

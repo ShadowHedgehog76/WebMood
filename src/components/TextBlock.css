@@ -6,7 +6,7 @@
 
 .text--note {
   background: var(--tint);
-  box-shadow: 0 calc(5px * var(--inv)) calc(16px * var(--inv)) rgba(15, 15, 20, 0.16);
+  box-shadow: 0 calc(5px * var(--inv)) calc(16px * var(--inv)) rgb(var(--shadow) / 0.16);
 }
 
 .text__body {
