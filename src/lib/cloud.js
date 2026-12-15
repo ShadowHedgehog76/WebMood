@@ -1,5 +1,9 @@
 /**
- * Compte et tableaux hébergés (Supabase).
+ * Compte et tableaux hébergés (Supabase auto-hébergé, database.stroka.cloud).
+ *
+ * La base est partagée avec d'autres projets : tout ce que celui-ci y écrit porte le
+ * préfixe `moodboard_` — table, seau du Storage, fonction. Le schéma vit dans
+ * supabase/moodboard.sql.
  *
  * La clé publiable est faite pour vivre dans le navigateur : ce sont les règles de
  * sécurité au niveau des lignes (RLS) qui protègent les données, pas le secret de la clé.
@@ -10,7 +14,8 @@ import { getMedia } from './storage.js'
 
 const URL = import.meta.env.VITE_SUPABASE_URL
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
-const BUCKET = 'board-images'
+const TABLE = 'moodboard_boards'
+const BUCKET = 'moodboard_board_images'
 
 let client = null
 
@@ -53,16 +58,8 @@ export async function signIn(email, password) {
 export async function signUp(email, password) {
   const { data, error } = await (await db()).auth.signUp({ email, password })
   if (error) throw new Error(traduire(error.message))
-  // Sans session en retour, le projet demande une confirmation par courriel.
+  // Le serveur confirme les comptes d'office : la session revient avec l'inscription.
   return { confirmed: Boolean(data.session) }
-}
-
-export async function signInWithLink(email) {
-  const { error } = await (await db()).auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: window.location.href },
-  })
-  if (error) throw new Error(traduire(error.message))
 }
 
 export async function signOut() {
@@ -97,7 +94,7 @@ export function newCloudId() {
 
 export async function listBoards() {
   const { data, error } = await (await db())
-    .from('boards')
+    .from(TABLE)
     .select('id, name, preview, is_public, updated_at')
     .order('updated_at', { ascending: false })
   if (error) throw new Error(error.message)
@@ -106,7 +103,7 @@ export async function listBoards() {
 
 export async function fetchBoard(id) {
   const { data, error } = await (await db())
-    .from('boards')
+    .from(TABLE)
     .select('id, name, doc, is_public')
     .eq('id', id)
     .maybeSingle()
@@ -116,13 +113,13 @@ export async function fetchBoard(id) {
 
 export async function saveBoard({ id, name, doc, preview, owner }) {
   const { error } = await (await db())
-    .from('boards')
+    .from(TABLE)
     .upsert({ id, owner, name, doc, preview }, { onConflict: 'id' })
   if (error) throw new Error(error.message)
 }
 
 export async function removeBoard(id) {
-  const { error } = await (await db()).from('boards').delete().eq('id', id)
+  const { error } = await (await db()).from(TABLE).delete().eq('id', id)
   if (error) throw new Error(error.message)
 }
 
@@ -148,7 +145,7 @@ export async function wipeCloud(userId) {
   }
 
   const { error, count } = await supabase
-    .from('boards')
+    .from(TABLE)
     .delete({ count: 'exact' })
     .eq('owner', userId)
   if (error) throw new Error(error.message)
@@ -158,17 +155,20 @@ export async function wipeCloud(userId) {
 /**
  * Supprime le compte. Le navigateur n'a pas les droits d'écrire dans `auth.users` :
  * c'est une fonction en base, qui ne sait supprimer que l'appelant (`auth.uid()`).
- * Tableaux et images partent avec.
+ * Les tableaux partent avec elle ; les fichiers, eux, passent d'abord par l'API du
+ * Storage, la base refusant qu'on efface ses objets directement.
  */
 export async function deleteAccount() {
   const supabase = await db()
-  const { error } = await supabase.rpc('delete_account')
+  const user = await currentUser()
+  if (user) await wipeCloud(user.id)
+  const { error } = await supabase.rpc('moodboard_delete_account')
   if (error) throw new Error(traduire(error.message))
   await supabase.auth.signOut()
 }
 
 export async function publishBoard(id, is_public = true) {
-  const { error } = await (await db()).from('boards').update({ is_public }).eq('id', id)
+  const { error } = await (await db()).from(TABLE).update({ is_public }).eq('id', id)
   if (error) throw new Error(error.message)
 }
 

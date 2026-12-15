@@ -37,7 +37,8 @@ function connection() {
 export async function openSession({ code, name, color, id, onPeers, onMessage, onStatus }) {
   const self = { id, name: name || 'Invité', color }
   const supabase = connection()
-  const channel = supabase.channel(`board-${code}`, {
+  // Préfixé comme tout ce que le projet met sur le serveur partagé.
+  const channel = supabase.channel(`moodboard_board_${code}`, {
     config: { presence: { key: self.id }, broadcast: { self: false } },
   })
 

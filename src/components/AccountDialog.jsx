@@ -2,7 +2,8 @@ import { useState } from 'react'
 import './AccountDialog.css'
 
 /**
- * Compte : connexion par mot de passe ou par lien reçu en courriel, et création de compte.
+ * Compte : connexion par mot de passe et création de compte. Le serveur n'envoie pas de
+ * courriel : pas de lien de connexion, et un compte créé est utilisable tout de suite.
  * Une fois connecté, les tableaux suivent d'un appareil à l'autre.
  */
 export default function AccountDialog({
@@ -11,7 +12,6 @@ export default function AccountDialog({
   onClose,
   onSignIn,
   onSignUp,
-  onLink,
   onSignOut,
   onPushAll,
   onPullAll,
@@ -256,7 +256,7 @@ export default function AccountDialog({
                   run(() => onSignUp(email, password), (result) =>
                     result?.confirmed
                       ? 'Compte créé, vous êtes connecté.'
-                      : 'Compte créé : confirmez votre adresse avec le courriel reçu.',
+                      : 'Compte créé : connectez-vous.',
                   )
                 }
               >
@@ -268,21 +268,6 @@ export default function AccountDialog({
                 onClick={() => run(() => onSignIn(email, password))}
               >
                 Se connecter
-              </button>
-            </div>
-
-            <hr className="account__sep" />
-
-            <div className="account__row">
-              <span className="account__hint">Pas envie de mot de passe ?</span>
-              <button
-                className="account__btn"
-                disabled={busy || !email}
-                onClick={() =>
-                  run(() => onLink(email), 'Lien de connexion envoyé : ouvrez vos courriels.')
-                }
-              >
-                Recevoir un lien
               </button>
             </div>
           </>

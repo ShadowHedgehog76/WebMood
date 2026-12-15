@@ -4224,7 +4224,6 @@ export default function Whiteboard() {
         onClose={() => setAccountOpen(false)}
         onSignIn={cloud.signIn}
         onSignUp={cloud.signUp}
-        onLink={cloud.signInWithLink}
         onSignOut={cloud.signOut}
         onPushAll={pushAll}
         onPullAll={pullAll}

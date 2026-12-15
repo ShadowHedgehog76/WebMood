@@ -473,9 +473,9 @@ manqueraient à l'appel.
 
 Le rail propose **Se connecter**, qui ouvre une fenêtre d'authentification
 ([AccountDialog.jsx](src/components/AccountDialog.jsx)) : adresse et mot de passe, création de
-compte, ou **lien magique** reçu par courriel pour ceux qui n'aiment pas les mots de passe. La
-création demande une **confirmation par courriel** avant la première connexion ; les messages
-d'erreur du serveur sont traduits en français.
+compte. Le serveur n'envoie aucun courriel : pas de lien de connexion, et un compte créé est
+**utilisable tout de suite**, sans confirmation. Les messages d'erreur du serveur sont traduits
+en français.
 
 Une fois connecté :
 
@@ -505,15 +505,24 @@ Une **zone dangereuse**, repliée par défaut, tient les deux gestes sans retour
   adresse** pour débloquer le bouton.
 
 Un navigateur n'a pas le droit d'écrire dans `auth.users` : la suppression passe par une
-fonction en base (`public.delete_account`, en `security definer`) qui ne sait supprimer que
-son appelant — `auth.uid()`, jamais un identifiant reçu de l'extérieur. Elle n'est exécutable
-que par un utilisateur connecté ; le rôle anonyme n'y a pas accès. Après coup, les `cloudId`
-de l'index local sont oubliés, sans quoi ils désigneraient des lignes disparues.
+fonction en base (`public.moodboard_delete_account`, en `security definer`) qui ne sait
+supprimer que son appelant — `auth.uid()`, jamais un identifiant reçu de l'extérieur. Elle
+n'est exécutable que par un utilisateur connecté ; le rôle anonyme n'y a pas accès. Les
+images sont retirées juste avant par l'API du Storage, la base refusant qu'on efface ses
+objets directement. Après coup, les `cloudId` de l'index local sont oubliés, sans quoi ils
+désigneraient des lignes disparues.
 
 Le tout demande les deux clés publiques du projet, dans un `.env` local (voir
 [.env.example](.env.example)) et, pour la mise en ligne, dans les secrets du dépôt
 (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) — sans elles, le bouton reste éteint et
 l'application fonctionne en local comme avant.
+
+Le serveur est un Supabase auto-hébergé, **database.stroka.cloud**, dont la base est
+partagée avec d'autres projets : tout ce que celui-ci y crée porte le préfixe `moodboard_`
+— la table `moodboard_boards`, le seau `moodboard_board_images`, les fonctions, les
+politiques, et les canaux Realtime (`moodboard_board_<code>`). Le schéma complet est dans
+[supabase/moodboard.sql](supabase/moodboard.sql), à rejouer dans l'éditeur SQL du Studio ; il
+se relance sans casse.
 
 Tout passe par [cloud.js](src/lib/cloud.js), qui charge le client Supabase à la demande. La
 sécurité repose sur le **RLS** de Postgres : on ne lit et n'écrit que ses propres tableaux, à
@@ -730,7 +739,7 @@ src/
     BoardRail.jsx           barre latérale : tableaux, vignettes, export PNG/JSON, import
     Minimap.jsx             vue d'ensemble et navigation
     ShareDialog.jsx         code de partage et session pair-à-pair
-    AccountDialog.jsx       connexion, création de compte, lien magique
+    AccountDialog.jsx       connexion et création de compte
     ChatRail.jsx            rail droit : participants repliés, tchat déployé
     QuickChat.jsx           saisie rapide ouverte à la position du curseur
     Pings.jsx               ondes visuelles pour pointer un endroit
